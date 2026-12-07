@@ -22,7 +22,7 @@ subprojects {
 configure(subprojects) {
     afterEvaluate {
         tasks.matching { it.name.contains("CheckAarMetadata") }.configureEach {
-            isEnabled = false
+            enabled.set(false)
         }
     }
 }
