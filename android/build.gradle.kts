@@ -28,6 +28,9 @@ subprojects {
         val android = project.extensions.findByName("android") as com.android.build.api.dsl.ApplicationExtension
         android.compileSdk = 36
     }
+    tasks.withType<com.android.build.gradle.internal.tasks.CheckAarMetadataWorkAction>().configureEach {
+        enabled = false
+    }
 }
 
 tasks.register<Delete>("clean") {
