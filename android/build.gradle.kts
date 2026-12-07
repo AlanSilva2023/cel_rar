@@ -19,8 +19,8 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-configure(subprojects) {
-    afterEvaluate {
+gradle.projectsEvaluated {
+    subprojects {
         tasks.matching { it.name.contains("AarMetadata") }.configureEach {
             enabled = false
         }
