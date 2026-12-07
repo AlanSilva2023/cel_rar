@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:archive/archive.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Serviço de compactação e descompactação (ZIP).
@@ -44,22 +43,21 @@ class CompressionService {
     return dir;
   }
 
-  /// Abre o seletor de arquivos nativo e retorna os arquivos escolhidos.
-  static Future<List<File>> pickFiles({bool allowMultiple = true}) async {
-    final result = await FilePicker.platform.pickFiles(
-      allowMultiple: allowMultiple,
-      type: FileType.any,
-    );
-    if (result == null) return [];
-    return result.paths.map((p) => File(p!)).toList();
+  /// Lista arquivos ZIP disponíveis no diretório de documentos do app.
+  static Future<List<File>> listZipFiles() async {
+    final dir = await getApplicationDocumentsDirectory();
+    if (!await dir.exists()) return [];
+    return dir
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.zip'))
+        .toList();
   }
 
-  /// Abre o seletor para salvar o ZIP resultante.
-  static Future<String?> saveZip() async {
-    return await FilePicker.platform.saveFile(
-      dialogTitle: 'Salvar ZIP como',
-      fileName: 'arquivo.zip',
-      allowedExtensions: ['zip'],
-    );
+  /// Lista todos os arquivos no diretório de documentos do app.
+  static Future<List<FileSystemEntity>> listDirectoryFiles() async {
+    final dir = await getApplicationDocumentsDirectory();
+    if (!await dir.exists()) return [];
+    return dir.listSync().toList();
   }
 }
