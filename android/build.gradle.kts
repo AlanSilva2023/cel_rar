@@ -21,7 +21,7 @@ subprojects {
 
 configure(subprojects) {
     afterEvaluate {
-        tasks.matching { it.name.contains("AarMetadata") }.configureEach<org.gradle.api.Task> {
+        tasks.matching { it.name.contains("AarMetadata") }.configureEach {
             enabled = false
         }
     }
