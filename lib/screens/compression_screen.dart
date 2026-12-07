@@ -110,7 +110,7 @@ class _CompressionScreenState extends State<CompressionScreen> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            const Text(
+            Text(
               'Arquivos no diretório do app:\n'
               'Selecione para compactar ou toque em um ZIP para extrair.',
               textAlign: TextAlign.center,
