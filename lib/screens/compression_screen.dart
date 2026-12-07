@@ -114,7 +114,7 @@ class _CompressionScreenState extends State<CompressionScreen> {
               'Arquivos no diretório do app:\n'
               'Selecione para compactar ou toque em um ZIP para extrair.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: Colors.grey700),
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
             ),
             const SizedBox(height: 12),
             // Nome do ZIP de saída
