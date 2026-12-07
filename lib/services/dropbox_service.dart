@@ -1,0 +1,100 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../models/cloud_file.dart';
+import 'auth_service.dart';
+
+/// Serviço de busca de arquivos no Dropbox (API v2).
+class DropboxService {
+  static const _baseUrl = 'https://api.dropboxapi.com/2';
+
+  static Future<List<CloudFile>> searchFiles(String query) async {
+    final token = await AuthService.getDropboxToken();
+    if (token == null) return [];
+
+    final res = await http.post(
+      Uri.parse('$_baseUrl/files/search_v2'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'query': query,
+        'max_results': 50,
+      }),
+    );
+
+    if (res.statusCode != 200) return [];
+
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    final matches = data['matches'] as List? ?? [];
+
+    return matches.map((m) {
+      final md = m['metadata'] as Map<String, dynamic>;
+      final entry = md['metadata'] as Map<String, dynamic>;
+      return CloudFile(
+        id: entry['id'] ?? '',
+        name: entry['name'] ?? '',
+        mimeType: entry['.tag'] == 'file' ? entry['size'] != null ? 'application/octet-stream' : null : null,
+        size: (entry['size'] ?? 0) as int,
+        provider: 'dropbox',
+        webViewLink: 'https://www.dropbox.com/home',
+      );
+    }).toList();
+  }
+
+  static Future<List<CloudFile>> listFiles({int limit = 50}) async {
+    final token = await AuthService.getDropboxToken();
+    if (token == null) return [];
+
+    final res = await http.post(
+      Uri.parse('$_baseUrl/files/list_folder'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'path': '',
+        'recursive': false,
+        'include_media_info': false,
+        'include_deleted': false,
+        'include_has_explicit_shared_members': false,
+        'include_mounted_folders': true,
+        'include_non_downloadable_files': true,
+        'limit': limit,
+      }),
+    );
+
+    if (res.statusCode != 200) return [];
+
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    final entries = data['entries'] as List? ?? [];
+
+    return entries.map((e) {
+      return CloudFile(
+        id: e['id'] ?? '',
+        name: e['name'] ?? '',
+        mimeType: e['.tag'] == 'file' ? 'application/octet-stream' : null,
+        size: (e['size'] ?? 0) as int,
+        provider: 'dropbox',
+        webViewLink: 'https://www.dropbox.com/home',
+      );
+    }).toList();
+  }
+
+  /// Faz download de um arquivo do Dropbox.
+  static Future<List<int>?> downloadFile(String fileId) async {
+    final token = await AuthService.getDropboxToken();
+    if (token == null) return null;
+
+    final res = await http.post(
+      Uri.parse('https://content.dropboxapi.com/2/files/download'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Dropbox-API-Arg': jsonEncode({'path': fileId}),
+      },
+    );
+
+    if (res.statusCode != 200) return null;
+    return res.bodyBytes;
+  }
+}
