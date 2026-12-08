@@ -7,6 +7,8 @@ class CloudFile {
   final String provider; // 'local', 'drive', 'dropbox', 'onedrive'
   final String? webViewLink; // link para abrir no navegador (nuvem)
   final String? path; // caminho local (arquivo local)
+  final String? parentId; // ID da pasta pai (nuvem)
+  final String? pathLower; // caminho minúsculo (dropbox)
   final DateTime? modifiedTime;
 
   CloudFile({
@@ -17,6 +19,8 @@ class CloudFile {
     required this.provider,
     this.webViewLink,
     this.path,
+    this.parentId,
+    this.pathLower,
     this.modifiedTime,
   });
 

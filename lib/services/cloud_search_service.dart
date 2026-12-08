@@ -20,7 +20,16 @@ class CloudSearchService {
     return results;
   }
 
-  static Future<List<CloudFile>> listDrive() => DriveService.listFiles();
-  static Future<List<CloudFile>> listDropbox() => DropboxService.listFiles();
-  static Future<List<CloudFile>> listOneDrive() => OneDriveService.listFiles();
+  /// Lista a raiz de cada provedor conectado.
+  static Future<List<CloudFile>> listDriveRoot() => DriveService.listFolder();
+  static Future<List<CloudFile>> listDropboxRoot() => DropboxService.listFolder();
+  static Future<List<CloudFile>> listOneDriveRoot() => OneDriveService.listFolder();
+
+  /// Lista o conteúdo de uma pasta específica de um provedor.
+  static Future<List<CloudFile>> listDriveFolder(String? parentId) =>
+      DriveService.listFolder(parentId: parentId);
+  static Future<List<CloudFile>> listDropboxFolder(String? path) =>
+      DropboxService.listFolder(path: path);
+  static Future<List<CloudFile>> listOneDriveFolder(String? itemId) =>
+      OneDriveService.listFolder(itemId: itemId);
 }

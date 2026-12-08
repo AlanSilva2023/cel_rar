@@ -14,6 +14,11 @@ class AuthService {
     await _storage.write(key: _kDriveToken, value: token);
   }
 
+  static Future<bool> isDriveConnected() async {
+    final token = await getDriveToken();
+    return token != null;
+  }
+
   static Future<String?> getDriveToken() async =>
       _storage.read(key: _kDriveToken);
 
@@ -25,6 +30,11 @@ class AuthService {
     await _storage.write(key: _kDropboxToken, value: token);
   }
 
+  static Future<bool> isDropboxConnected() async {
+    final token = await getDropboxToken();
+    return token != null;
+  }
+
   static Future<String?> getDropboxToken() async =>
       _storage.read(key: _kDropboxToken);
 
@@ -34,6 +44,11 @@ class AuthService {
   // ---------- OneDrive ----------
   static Future<void> saveOneDriveToken(String token) async {
     await _storage.write(key: _kOneDriveToken, value: token);
+  }
+
+  static Future<bool> isOneDriveConnected() async {
+    final token = await getOneDriveToken();
+    return token != null;
   }
 
   static Future<String?> getOneDriveToken() async =>

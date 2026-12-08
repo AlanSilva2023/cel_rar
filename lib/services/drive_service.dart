@@ -4,17 +4,27 @@ import 'package:http/http.dart' as http;
 import '../models/cloud_file.dart';
 import 'auth_service.dart';
 
-/// Serviço de busca e download de arquivos no Google Drive (API REST v3).
+/// Serviço do Google Drive (API REST v3) com listagem por pasta.
 class DriveService {
   static const _baseUrl = 'https://www.googleapis.com/drive/v3';
 
-  static Future<List<CloudFile>> listFiles({int pageSize = 50}) async {
+  static Future<bool> isConnected() async {
+    final token = await AuthService.getDriveToken();
+    return token != null;
+  }
+
+  static Future<List<CloudFile>> listFolder({String? parentId, int pageSize = 50}) async {
     final token = await AuthService.getDriveToken();
     if (token == null) return [];
 
+    final q = parentId == null
+        ? "'root' in parents and trashed = false"
+        : "'$parentId' in parents and trashed = false";
+
+    final encoded = Uri.encodeComponent(q);
     final res = await http.get(
       Uri.parse(
-          '$_baseUrl/files?pageSize=$pageSize&fields=files(id,name,mimeType,size,webViewLink,modifiedTime),nextPageToken'),
+          '$_baseUrl/files?q=$encoded&pageSize=$pageSize&fields=files(id,name,mimeType,size,webViewLink,modifiedTime),nextPageToken'),
       headers: {'Authorization': 'Bearer $token'},
     );
 
@@ -34,8 +44,9 @@ class DriveService {
         modifiedTime: f['modifiedTime'] != null
             ? DateTime.tryParse(f['modifiedTime'])
             : null,
+        parentId: parentId,
       );
-    }).where((f) => !f.isFolder).toList();
+    }).toList();
   }
 
   static Future<List<CloudFile>> searchFiles(String query) async {
@@ -66,7 +77,7 @@ class DriveService {
             ? DateTime.tryParse(f['modifiedTime'])
             : null,
       );
-    }).where((f) => !f.isFolder).toList();
+    }).toList();
   }
 
   static Future<Uint8List?> downloadFile(String fileId) async {
