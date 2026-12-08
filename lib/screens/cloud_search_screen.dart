@@ -135,10 +135,15 @@ class _CloudSearchScreenState extends State<CloudSearchScreen> {
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.login, color: Colors.deepPurple),
                   onPressed: () async {
-                    await AuthService.signInGoogle();
+                    final account = await AuthService.signInGoogleWithDriveToken();
                     if (!mounted) return;
-                    _showSnack(
-                        'Faça login nos provedores para buscar.', Colors.orange);
+                    if (account != null) {
+                      _showSnack(
+                          'Conectado ao Google Drive: ${account.displayName}', Colors.green);
+                    } else {
+                      _showSnack(
+                          'Login cancelado ou falhou.', Colors.orange);
+                    }
                   },
                 ),
                 border: const OutlineInputBorder(),

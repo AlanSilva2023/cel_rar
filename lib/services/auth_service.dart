@@ -54,6 +54,17 @@ class AuthService {
     return await _googleSignIn.signIn();
   }
 
+  /// Faz login no Google e salva o token de acesso do Drive no armazenamento seguro.
+  static Future<GoogleSignInAccount?> signInGoogleWithDriveToken() async {
+    final account = await _googleSignIn.signIn();
+    if (account == null) return null;
+
+    final auth = await account.authentication;
+    final token = auth.accessToken;
+    if (token != null) await saveDriveToken(token);
+    return account;
+  }
+
   static Future<void> signOutGoogle() async =>
       _googleSignIn.signOut();
 }
